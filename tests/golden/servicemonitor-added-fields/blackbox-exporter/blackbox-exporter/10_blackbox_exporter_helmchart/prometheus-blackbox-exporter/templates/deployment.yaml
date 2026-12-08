@@ -5,8 +5,8 @@ metadata:
     app.kubernetes.io/instance: blackbox-exporter
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: prometheus-blackbox-exporter
-    app.kubernetes.io/version: v0.29.1
-    helm.sh/chart: prometheus-blackbox-exporter-11.21.3
+    app.kubernetes.io/version: v0.30.0
+    helm.sh/chart: prometheus-blackbox-exporter-12.1.1
   name: blackbox-exporter-prometheus-blackbox-exporter
   namespace: syn-blackbox-exporter
 spec:
@@ -29,14 +29,13 @@ spec:
         app.kubernetes.io/instance: blackbox-exporter
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: prometheus-blackbox-exporter
-        app.kubernetes.io/version: v0.29.1
-        helm.sh/chart: prometheus-blackbox-exporter-11.21.3
+        app.kubernetes.io/version: v0.30.0
     spec:
       automountServiceAccountToken: false
       containers:
         - args:
             - --config.file=/config/blackbox.yaml
-          image: quay.io/prometheus/blackbox-exporter:v0.29.1
+          image: quay.io/prometheus/blackbox-exporter:v0.30.0
           imagePullPolicy: IfNotPresent
           livenessProbe:
             failureThreshold: 3
@@ -58,12 +57,19 @@ spec:
                 - ALL
             readOnlyRootFilesystem: true
             runAsNonRoot: true
+            seccompProfile:
+              type: RuntimeDefault
           volumeMounts:
             - mountPath: /config
               name: config
       hostNetwork: false
       restartPolicy: Always
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
       serviceAccountName: blackbox-exporter-prometheus-blackbox-exporter
+      terminationGracePeriodSeconds: 30
       volumes:
         - configMap:
             name: blackbox-exporter-prometheus-blackbox-exporter
